@@ -1,0 +1,149 @@
+@model List<SitIn.Models.SitInRecord>
+@{
+    ViewData["Title"] = "Current Sit-In";
+    Layout = "_Layout";
+}
+
+<div class="sitin-layout">
+    <div class="sitin-sidebar admin-sidebar">
+        <div class="sidebar-brand">
+            <img src="~/images/ccslogoo.png" alt="CCS" />
+            <span>CCS Admin</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a asp-controller="Admin" asp-action="Dashboard" class="nav-item"><i class="fa fa-tachometer-alt"></i> Dashboard</a>
+            <a asp-controller="Admin" asp-action="Students" class="nav-item"><i class="fa fa-id-card"></i> Students</a>
+            <a asp-controller="Admin" asp-action="Search" class="nav-item"><i class="fa fa-search"></i> Search Students</a>
+            <a asp-controller="Admin" asp-action="CurrentSitIn" class="nav-item active"><i class="fa fa-users"></i> Current Sit-In</a>
+            <a asp-controller="Admin" asp-action="SitInRecords" class="nav-item"><i class="fa fa-list-alt"></i> Sit-In Records</a>
+            <a asp-controller="Admin" asp-action="Reservations" class="nav-item"><i class="fa fa-calendar-check"></i> Reservations</a>
+            <a asp-controller="Admin" asp-action="Leaderboard" class="nav-item"><i class="fa fa-trophy"></i> Leaderboard</a>
+            <a asp-controller="Admin" asp-action="Announcements" class="nav-item"><i class="fa fa-bullhorn"></i> Announcements</a>
+            <a asp-controller="Admin" asp-action="LabRules" class="nav-item"><i class="fa fa-clipboard-list"></i> Lab Rules</a>
+            <a asp-controller="Admin" asp-action="ViewFeedback" class="nav-item"><i class="fa fa-comment-dots"></i> View Feedback</a>
+            <a asp-controller="Admin" asp-action="Statistics" class="nav-item"><i class="fa fa-chart-pie"></i> Statistics</a>
+            
+        </nav>
+        <div class="sidebar-footer">
+            <a asp-controller="Admin" asp-action="Logout" class="nav-item text-danger"><i class="fa fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="sitin-main">
+        <div class="sitin-topbar">
+            <h5 class="topbar-title">Current Sit-In Students</h5>
+            <span class="badge bg-success fs-6">@Model.Count Active</span>
+        </div>
+
+        <div class="content-area">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-3">
+                    <i class="fa fa-check-circle me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show mb-3">
+                    <i class="fa fa-exclamation-circle me-2"></i>@TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="dashboard-panel">
+                <h6 class="panel-title mb-3">
+                    <i class="fa fa-door-open me-2 text-success"></i>Students Currently in the Lab
+                </h6>
+
+                @if (!Model.Any())
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa fa-user-slash fa-3x mb-3"></i>
+                        <p>No students are currently sitting in.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-purple">
+                                <tr>
+                                    <th>#</th>
+                                    <th>ID Number</th>
+                                    <th>Full Name</th>
+                                    <th>Course / Year</th>
+                                    <th>Reason</th>
+                                    <th>Room</th>
+                                    <th>Time In</th>
+                                    <th>Duration</th>
+                                    <th>Points</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ int i = 1; }
+                                @foreach (var r in Model)
+                                {
+                                    var duration = DateTime.Now - r.TimeIn;
+                                    <tr>
+                                        <td>@i++</td>
+                                        <td class="fw-bold">@r.IdNumber</td>
+                                        <td>@r.FullName</td>
+                                        <td><span class="badge bg-purple-light text-purple">@r.Course</span> @r.YearLevel</td>
+                                        <td class="small">@r.Reason</td>
+                                        <td class="small">@(r.Room ?? "—")</td>
+                                        <td class="small">@r.TimeIn.ToString("hh:mm tt")</td>
+                                        <td class="small">@((int)duration.TotalMinutes) min</td>
+                                        <td class="text-center">
+                                            @if (r.Student != null)
+                                            {
+                                                int pts = r.Student.AccumulatedPoints;
+                                                int needed = 3 - (pts % 3 == 0 && pts > 0 ? 3 : pts % 3);
+                                                if (pts % 3 == 0 && pts > 0) { needed = 3; }
+                                                <span class="badge bg-warning text-dark" title="@needed more point(s) until next free session">
+                                                    <i class="fa fa-star"></i> @pts pts
+                                                </span>
+                                            }
+                                            else { <span class="text-muted">—</span> }
+                                        </td>
+                                        <td>
+                                            <form asp-action="ForceSitOut" asp-controller="Admin" method="post" style="display:inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@r.Id" />
+                                                <button type="submit" class="btn btn-sm btn-danger"
+                                                        onclick="return confirm('Force sit-out this student?')">
+                                                    <i class="fa fa-sign-out-alt"></i> Sit Out
+                                                </button>
+                                            </form>
+                                            @{
+                                                bool pointAwarded = ViewBag.AwardedIds != null && ((HashSet<int>)ViewBag.AwardedIds).Contains(r.Id);
+                                            }
+                                            <form asp-action="AddPoint" asp-controller="Admin" method="post" style="display:inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@r.Id" />
+                                                @if (pointAwarded)
+                                                {
+                                                    <button type="button" class="btn btn-sm btn-secondary" disabled title="Point already awarded for this session">
+                                                        <i class="fa fa-star"></i> Awarded
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="submit" class="btn btn-sm btn-warning text-dark"
+                                                            onclick="return confirm('Award 1 point to this student for this session?')">
+                                                        <i class="fa fa-plus-circle"></i> Add Point
+                                                    </button>
+                                                }
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

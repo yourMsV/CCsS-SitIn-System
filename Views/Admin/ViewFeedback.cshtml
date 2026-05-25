@@ -1,0 +1,110 @@
+@model List<SitIn.Models.Feedback>
+@{
+    ViewData["Title"] = "View Feedback";
+    Layout = "_Layout";
+}
+<div class="sitin-layout">
+    <div class="sitin-sidebar admin-sidebar">
+        <div class="sidebar-brand"><img src="~/images/ccslogoo.png" alt="CCS" /><span>CCS Admin</span></div>
+        <nav class="sidebar-nav">
+            <a asp-controller="Admin" asp-action="Dashboard" class="nav-item"><i class="fa fa-tachometer-alt"></i> Dashboard</a>
+            <a asp-controller="Admin" asp-action="Students" class="nav-item"><i class="fa fa-id-card"></i> Students</a>
+            <a asp-controller="Admin" asp-action="Search" class="nav-item"><i class="fa fa-search"></i> Search Students</a>
+            <a asp-controller="Admin" asp-action="CurrentSitIn" class="nav-item"><i class="fa fa-users"></i> Current Sit-In</a>
+            <a asp-controller="Admin" asp-action="SitInRecords" class="nav-item"><i class="fa fa-list-alt"></i> Sit-In Records</a>
+            <a asp-controller="Admin" asp-action="Reservations" class="nav-item"><i class="fa fa-calendar-check"></i> Reservations</a>
+            <a asp-controller="Admin" asp-action="Leaderboard" class="nav-item"><i class="fa fa-trophy"></i> Leaderboard</a>
+            <a asp-controller="Admin" asp-action="Announcements" class="nav-item"><i class="fa fa-bullhorn"></i> Announcements</a>
+            <a asp-controller="Admin" asp-action="LabRules" class="nav-item"><i class="fa fa-clipboard-list"></i> Lab Rules</a>
+            <a asp-controller="Admin" asp-action="ViewFeedback" class="nav-item active"><i class="fa fa-comment-dots"></i> View Feedback</a>
+            <a asp-controller="Admin" asp-action="Statistics" class="nav-item"><i class="fa fa-chart-pie"></i> Statistics</a>
+        </nav>
+        <div class="sidebar-footer"><a asp-controller="Admin" asp-action="Logout" class="nav-item text-danger"><i class="fa fa-sign-out-alt"></i> Logout</a></div>
+    </div>
+    <div class="sitin-main">
+        <div class="sitin-topbar"><h5 class="topbar-title">Student Feedback</h5><span class="badge bg-warning text-dark">Admin</span></div>
+        <div class="content-area">
+            <div class="dashboard-panel">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="panel-title mb-0"><i class="fa fa-comment-dots me-2 text-purple"></i>All Student Feedback</h6>
+                    <span class="badge bg-purple">@Model.Count entries</span>
+                </div>
+
+                @if (!Model.Any())
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa fa-comments fa-3x mb-3"></i>
+                        <p>No feedback submitted yet.</p>
+                    </div>
+                }
+                else
+                {
+                    double avgRating = Model.Any() ? Math.Round(Model.Average(f => f.Rating), 1) : 0;
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="info-card">
+                                <div class="info-card-icon bg-purple-light"><i class="fa fa-star text-warning"></i></div>
+                                <div>
+                                    <div class="info-card-label">Avg Rating</div>
+                                    <div class="info-card-value">@avgRating / 5</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-card">
+                                <div class="info-card-icon bg-green-light"><i class="fa fa-comment text-success"></i></div>
+                                <div><div class="info-card-label">Total Feedback</div><div class="info-card-value">@Model.Count</div></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-card">
+                                <div class="info-card-icon bg-blue-light"><i class="fa fa-smile text-info"></i></div>
+                                <div><div class="info-card-label">5-Star Reviews</div><div class="info-card-value">@Model.Count(f => f.Rating == 5)</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-purple">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Student</th>
+                                    <th>ID Number</th>
+                                    <th>Rating</th>
+                                    <th>Feedback</th>
+                                    <th>Submitted</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.Count; i++)
+                                {
+                                    var f = Model[i];
+                                    <tr>
+                                        <td>@(i + 1)</td>
+                                        <td class="fw-bold">@f.FullName</td>
+                                        <td>@f.IdNumber</td>
+                                        <td>
+                                            <div class="stars-display">
+                                                @for (int s = 1; s <= 5; s++)
+                                                {
+                                                    <i class="fa fa-star @(s <= f.Rating ? "text-warning" : "text-muted")"></i>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td class="small">@f.Message</td>
+                                        <td class="small text-muted">@f.SubmittedAt.ToString("MMM dd, yyyy hh:mm tt")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .stars-display { display: flex; gap: 2px; font-size: .85rem; }
+</style>

@@ -1,0 +1,111 @@
+@model SitIn.Models.Student
+@{
+    ViewData["Title"] = "Register";
+    Layout = "_Layout";
+}
+
+<div class="auth-page d-flex justify-content-center align-items-center py-4">
+    
+
+    <div class="auth-form-side d-flex align-items-center justify-content-center">
+        <div class="auth-card" style="max-width:460px;">
+            <div class="text-center mb-3">
+                <h5 class="fw-bold text-white">Create Account</h5>
+                <p class="text-white-50 small">Fill in the details below</p>
+            </div>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger py-2 small">@ViewBag.Error</div>
+            }
+
+            <form asp-action="Register" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-12">
+                        <label class="form-label text-white-50 small">ID Number</label>
+                        <input asp-for="IdNumber" class="form-control auth-input" placeholder="123456789" />
+                        <span asp-validation-for="IdNumber" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50 small">Last Name</label>
+                        <input asp-for="LastName" class="form-control auth-input" placeholder="Last Name" />
+                        <span asp-validation-for="LastName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50 small">First Name</label>
+                        <input asp-for="FirstName" class="form-control auth-input" placeholder="First Name" />
+                        <span asp-validation-for="FirstName" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-12">
+                        <label class="form-label text-white-50 small">Middle Name <span class="text-white-50">(optional)</span></label>
+                        <input asp-for="MiddleName" class="form-control auth-input" placeholder="Middle Name" />
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50 small">Course</label>
+                        <select asp-for="Course" class="form-select auth-input">
+                            <option value="">-- Select Course --</option>
+                            <option value="BSIT">BSIT</option>
+                            <option value="BSCS">BSCS</option>
+                            <option value="BSIS">BSIS</option>
+                            <option value="ACT">ACT</option>
+                        </select>
+                        <span asp-validation-for="Course" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50 small">Year Level</label>
+                        <select asp-for="YearLevel" class="form-select auth-input">
+                            <option value="">-- Year Level --</option>
+                            <option value="1">1st Year</option>
+                            <option value="2">2nd Year</option>
+                            <option value="3">3rd Year</option>
+                            <option value="4">4th Year</option>
+                        </select>
+                        <span asp-validation-for="YearLevel" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label text-white-50 small">Email</label>
+                    <input asp-for="Email" type="email" class="form-control auth-input" placeholder="Student@gmail.com" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label text-white-50 small">Address <span class="text-white-50">(optional)</span></label>
+                    <input asp-for="Address" class="form-control auth-input" placeholder="Address" />
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50 small">Password</label>
+                        <input asp-for="Password" type="password" class="form-control auth-input" placeholder="Password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50 small">Confirm Password</label>
+                        <input asp-for="ConfirmPassword" type="password" class="form-control auth-input" placeholder="Repeat Password" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-auth w-100">Register</button>
+
+                <p class="text-center text-white-50 small mt-3">
+                    Already have an account?
+                    <a asp-controller="Login" asp-action="Login" class="text-white fw-bold">Login</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>

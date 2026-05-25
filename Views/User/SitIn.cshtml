@@ -1,0 +1,173 @@
+@model SitIn.Models.Student
+@{
+    ViewData["Title"] = "Sit-In Request";
+    Layout = "_Layout";
+    var rooms = new[] { "524", "526", "528", "530", "542", "544" };
+    var reasons = new[] { "C Programming", "Java Programming", "Python Programming", "Web Development", "Database Work", "Research / Thesis", "Online Exam", "ASP.NET", "Other" };
+}
+
+<div class="sitin-layout">
+    <div class="sitin-sidebar">
+        <div class="sidebar-brand"><img src="~/images/ccslogoo.png" alt="CCS" /><span>CCS Sit-In</span></div>
+        <nav class="sidebar-nav">
+            <a asp-controller="User" asp-action="Dashboard" class="nav-item"><i class="fa fa-home"></i> Home</a>
+            <a asp-controller="User" asp-action="Notifications" class="nav-item"><i class="fa fa-bell"></i> Notifications</a>
+            <a asp-controller="User" asp-action="Reservation" class="nav-item"><i class="fa fa-calendar-check"></i> Reservation</a>
+            <a asp-controller="User" asp-action="History" class="nav-item"><i class="fa fa-history"></i> Sit-In History</a>
+            <a asp-controller="User" asp-action="Leaderboard" class="nav-item"><i class="fa fa-trophy"></i> Leaderboard</a>
+            <a asp-controller="User" asp-action="Rewards" class="nav-item"><i class="fa fa-star"></i> Rewards</a>
+            <a asp-controller="User" asp-action="EditProfile" class="nav-item"><i class="fa fa-user-edit"></i> Edit Profile</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a asp-controller="Login" asp-action="Logout" class="nav-item text-danger"><i class="fa fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="sitin-main">
+        <div class="sitin-topbar"><h5 class="topbar-title">Sit-In Request</h5></div>
+        <div class="content-area">
+            <div class="row justify-content-center">
+                <div class="col-md-7">
+                    <div class="dashboard-panel">
+                        <div class="text-center mb-4">
+                            <div class="sitin-request-icon"><i class="fa fa-sign-in-alt"></i></div>
+                            <h5 class="fw-bold mt-3">Request Sit-In Session</h5>
+                            <p class="text-muted small">You have <strong class="text-purple">@Model.SitInCredits</strong> remaining sit-in credits.</p>
+                        </div>
+
+                        @if (TempData["Error"] != null)
+                        {
+                            <div class="alert alert-danger small">@TempData["Error"]</div>
+                        }
+
+                        <form asp-action="SitIn" asp-controller="User" method="post" id="sitInForm">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="reason" id="reasonField" />
+                            <input type="hidden" name="room" id="roomField" />
+
+                            <!-- Reason chips -->
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Reason for Sit-In <span class="text-danger">*</span></label>
+                                <p class="text-muted small mb-2">Click to select your purpose today.</p>
+                                <div class="reason-chips mb-2" id="reasonChips">
+                                    @foreach (var r in reasons)
+                                    {
+                                        <button type="button" class="reason-chip" onclick="selectReason(this, '@r')">@r</button>
+                                    }
+                                </div>
+                                <div id="reasonDisplay" class="selected-display" style="display:none;">
+                                    Selected: <strong id="reasonLabel"></strong>
+                                </div>
+                            </div>
+
+                            <!-- Room selection -->
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Room Number <span class="text-danger">*</span></label>
+                                <p class="text-muted small mb-2">Click a room to select it.</p>
+                                <div class="room-grid" id="roomGrid">
+                                    @foreach (var rm in rooms)
+                                    {
+                                        <button type="button" class="room-btn" onclick="selectRoom(this, '@rm')">
+                                            <i class="fa fa-door-open"></i>
+                                            <span>Room @rm</span>
+                                        </button>
+                                    }
+                                </div>
+                                <div id="roomDisplay" class="selected-display mt-2" style="display:none;">
+                                    Selected: <strong id="roomLabel"></strong>
+                                </div>
+                            </div>
+
+                            <!-- PC selection (shown after room is selected) -->
+                            <div class="mb-4" id="pcSection" style="display:none;">
+                                <label class="form-label fw-semibold">PC Number <span class="text-danger">*</span></label>
+                                <p class="text-muted small mb-2">Click a PC to select it.</p>
+                                <div class="pc-grid" id="pcGrid">
+                                    @for (int i = 1; i <= 50; i++)
+                                    {
+                                        <button type="button" class="pc-btn" onclick="selectPc(this, '@i')">
+                                            <i class="fa fa-desktop"></i>
+                                            <span>PC @i</span>
+                                        </button>
+                                    }
+                                </div>
+                                <div id="pcDisplay" class="selected-display mt-2" style="display:none;">
+                                    Selected: <strong id="pcLabel"></strong>
+                                </div>
+                            </div>
+                            <input type="hidden" name="pcNumber" id="pcField" />
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-purple flex-fill" id="submitBtn" disabled>
+                                    <i class="fa fa-sign-in-alt me-2"></i>Confirm Sit-In
+                                </button>
+                                <a asp-controller="User" asp-action="Dashboard" class="btn btn-outline-secondary flex-fill">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .room-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .room-btn { background: white; border: 2px solid #ddd; border-radius: 10px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; transition: all .2s; font-size: .85rem; font-weight: 600; color: #555; }
+    .room-btn i { font-size: 1.4rem; color: #9b59b6; }
+    .room-btn:hover { border-color: #9b59b6; background: #f8f0ff; color: #4b0082; }
+    .room-btn.selected { border-color: #4b0082; background: #4b0082; color: white; }
+    .room-btn.selected i { color: white; }
+    .selected-display { background: #f0e8ff; border: 1px solid #c9a0dc; border-radius: 8px; padding: 8px 14px; font-size: .88rem; color: #4b0082; }
+    .pc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-height: 320px; overflow-y: auto; padding: 4px; }
+    .pc-btn { background: white; border: 2px solid #ddd; border-radius: 8px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: all .2s; font-size: .78rem; font-weight: 600; color: #555; }
+    .pc-btn i { font-size: 1.1rem; color: #9b59b6; }
+    .pc-btn:hover { border-color: #9b59b6; background: #f8f0ff; color: #4b0082; }
+    .pc-btn.selected { border-color: #4b0082; background: #4b0082; color: white; }
+    .pc-btn.selected i { color: white; }
+</style>
+
+@section Scripts {
+<script>
+    var reasonChosen = false, roomChosen = false, pcChosen = false;
+
+    function selectReason(el, text) {
+        document.getElementById('reasonField').value = text;
+        document.getElementById('reasonLabel').textContent = text;
+        document.getElementById('reasonDisplay').style.display = '';
+        document.querySelectorAll('#reasonChips .reason-chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        reasonChosen = true;
+        checkReady();
+    }
+
+    function selectRoom(el, room) {
+        document.getElementById('roomField').value = room;
+        document.getElementById('roomLabel').textContent = 'Room ' + room;
+        document.getElementById('roomDisplay').style.display = '';
+        document.querySelectorAll('#roomGrid .room-btn').forEach(b => b.classList.remove('selected'));
+        el.classList.add('selected');
+        roomChosen = true;
+        document.getElementById('pcSection').style.display = '';
+        document.getElementById('pcField').value = '';
+        document.getElementById('pcDisplay').style.display = 'none';
+        document.querySelectorAll('#pcGrid .pc-btn').forEach(b => b.classList.remove('selected'));
+        pcChosen = false;
+        checkReady();
+    }
+
+    function selectPc(el, pc) {
+        document.getElementById('pcField').value = pc;
+        document.getElementById('pcLabel').textContent = 'PC ' + pc;
+        document.getElementById('pcDisplay').style.display = '';
+        document.querySelectorAll('#pcGrid .pc-btn').forEach(b => b.classList.remove('selected'));
+        el.classList.add('selected');
+        pcChosen = true;
+        checkReady();
+    }
+
+    function checkReady() {
+        document.getElementById('submitBtn').disabled = !(reasonChosen && roomChosen && pcChosen);
+    }
+</script>
+}

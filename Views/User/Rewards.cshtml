@@ -1,0 +1,152 @@
+@model SitIn.Models.Student
+@{
+    ViewData["Title"] = "Rewards & Points";
+    Layout = "_Layout";
+    var pointRecords = ViewBag.PointRecords as List<SitIn.Models.PointRecord> ?? new List<SitIn.Models.PointRecord>();
+    int totalPoints = Model.AccumulatedPoints;
+    int pointsToNext = 3 - (totalPoints % 3 == 0 && totalPoints > 0 ? 3 : totalPoints % 3);
+    if (pointsToNext == 3 && totalPoints == 0) pointsToNext = 3;
+    int progressPct = (int)(((3 - pointsToNext) / 3.0) * 100);
+}
+
+<div class="sitin-layout">
+    <div class="sitin-sidebar">
+        <div class="sidebar-brand"><img src="~/images/ccslogoo.png" alt="CCS" /><span>CCS Sit-In</span></div>
+        <div class="sidebar-profile">
+            @if (!string.IsNullOrEmpty(Model.ProfilePicture))
+            { <img src="@Model.ProfilePicture" class="profile-pic" alt="Profile" /> }
+            else
+            { <div class="profile-pic-placeholder"><i class="fa fa-user"></i></div> }
+            <div class="profile-info">
+                <div class="profile-name">@Model.FullName</div>
+                <div class="profile-meta">@Model.Course — Year @Model.YearLevel</div>
+                <div class="profile-credits"><i class="fa fa-ticket-alt me-1"></i> @Model.SitInCredits sit-in credits left</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a asp-controller="User" asp-action="Dashboard" class="nav-item"><i class="fa fa-home"></i> Home</a>
+            <a asp-controller="User" asp-action="Notifications" class="nav-item"><i class="fa fa-bell"></i> Notifications</a>
+            <a asp-controller="User" asp-action="Reservation" class="nav-item"><i class="fa fa-calendar-check"></i> Reservation</a>
+            <a asp-controller="User" asp-action="History" class="nav-item"><i class="fa fa-history"></i> Sit-In History</a>
+            <a asp-controller="User" asp-action="Leaderboard" class="nav-item"><i class="fa fa-trophy"></i> Leaderboard</a>
+            <a asp-controller="User" asp-action="Rewards" class="nav-item active"><i class="fa fa-star"></i> Rewards</a>
+            <a asp-controller="User" asp-action="EditProfile" class="nav-item"><i class="fa fa-user-edit"></i> Edit Profile</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a asp-controller="Login" asp-action="Logout" class="nav-item text-danger"><i class="fa fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="sitin-main">
+        <div class="sitin-topbar">
+            <h5 class="topbar-title"><i class="fa fa-star me-2 text-warning"></i>Rewards &amp; Point Record</h5>
+        </div>
+
+        <div class="content-area">
+
+            <!-- Summary cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="reward-card reward-card-gold">
+                        <div class="reward-card-icon"><i class="fa fa-star"></i></div>
+                        <div class="reward-card-body">
+                            <div class="reward-card-label">Total Points Earned</div>
+                            <div class="reward-card-value">@totalPoints</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="reward-card reward-card-purple">
+                        <div class="reward-card-icon"><i class="fa fa-ticket-alt"></i></div>
+                        <div class="reward-card-body">
+                            <div class="reward-card-label">Sit-In Credits</div>
+                            <div class="reward-card-value">@Model.SitInCredits</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="reward-card reward-card-green">
+                        <div class="reward-card-icon"><i class="fa fa-gift"></i></div>
+                        <div class="reward-card-body">
+                            <div class="reward-card-label">Total Sessions Rewarded</div>
+                            <div class="reward-card-value">@(totalPoints / 3)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress to next credit -->
+            <div class="dashboard-panel mb-4">
+                <h6 class="panel-title"><i class="fa fa-trophy me-2 text-warning"></i>Progress to Next Free Session</h6>
+                <p class="text-muted small mb-2">Every <strong>3 points</strong> awarded by an admin converts to <strong>+1 sit-in credit</strong>.</p>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="small fw-semibold text-purple">@(3 - pointsToNext) / 3 points</span>
+                    <span class="small text-muted">@pointsToNext more point(s) needed</span>
+                </div>
+                <div class="progress" style="height:14px; border-radius:8px;">
+                    <div class="progress-bar bg-purple-bar" role="progressbar" style="width:@progressPct%;" aria-valuenow="@progressPct" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                @if (pointsToNext == 3 && totalPoints > 0)
+                {
+                    <div class="alert alert-success mt-3 small mb-0"><i class="fa fa-check-circle me-2"></i>You just earned a free session! Keep going to earn more.</div>
+                }
+            </div>
+
+            <!-- Point record table -->
+            <div class="dashboard-panel">
+                <h6 class="panel-title"><i class="fa fa-list-alt me-2 text-purple"></i>Point History</h6>
+                @if (pointRecords.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Date Awarded</th>
+                                    <th>Sit-In Session</th>
+                                    <th class="text-center">Points</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ int seq = pointRecords.Count; }
+                                @foreach (var pr in pointRecords)
+                                {
+                                    <tr>
+                                        <td class="text-muted small">@seq</td>
+                                        <td class="small">@pr.AwardedAt.ToString("MMM dd, yyyy hh:mm tt")</td>
+                                        <td class="small text-muted">Session #@pr.SitInRecordId</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-warning text-dark"><i class="fa fa-star me-1"></i>+1</span>
+                                        </td>
+                                    </tr>
+                                    seq--;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa fa-star fa-3x mb-3 d-block" style="color:#ddd;"></i>
+                        <p class="mb-1">No points yet.</p>
+                        <p class="small">Points are awarded by the admin during your sit-in sessions. Keep sitting in!</p>
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .reward-card { display: flex; align-items: center; gap: 16px; background: white; border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+    .reward-card-icon { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+    .reward-card-gold .reward-card-icon { background: #fff8e1; color: #f59e0b; }
+    .reward-card-purple .reward-card-icon { background: #f3e8ff; color: #7b2fbe; }
+    .reward-card-green .reward-card-icon { background: #e8f5e9; color: #2e7d32; }
+    .reward-card-label { font-size: .75rem; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .reward-card-value { font-size: 1.8rem; font-weight: 800; color: #222; line-height: 1.1; }
+    .bg-purple-bar { background: linear-gradient(90deg, #7b2fbe, #4b0082); }
+    .text-purple { color: #7b2fbe !important; }
+</style>

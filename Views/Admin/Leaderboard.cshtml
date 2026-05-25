@@ -1,0 +1,349 @@
+@{
+    ViewData["Title"] = "Leaderboard";
+    Layout = "_Layout";
+    var leaderboard = ViewBag.Leaderboard as List<dynamic> ?? new List<dynamic>();
+}
+
+<div class="sitin-layout">
+    <div class="sitin-sidebar admin-sidebar">
+        <div class="sidebar-brand"><img src="~/images/ccslogoo.png" alt="CCS" /><span>CCS Admin</span></div>
+        <nav class="sidebar-nav">
+            <a asp-controller="Admin" asp-action="Dashboard" class="nav-item"><i class="fa fa-tachometer-alt"></i> Dashboard</a>
+            <a asp-controller="Admin" asp-action="Students" class="nav-item"><i class="fa fa-id-card"></i> Students</a>
+            <a asp-controller="Admin" asp-action="Search" class="nav-item"><i class="fa fa-search"></i> Search Students</a>
+            <a asp-controller="Admin" asp-action="CurrentSitIn" class="nav-item"><i class="fa fa-users"></i> Current Sit-In</a>
+            <a asp-controller="Admin" asp-action="SitInRecords" class="nav-item"><i class="fa fa-list-alt"></i> Sit-In Records</a>
+            <a asp-controller="Admin" asp-action="Reservations" class="nav-item"><i class="fa fa-calendar-check"></i> Reservations</a>
+            <a asp-controller="Admin" asp-action="Leaderboard" class="nav-item active"><i class="fa fa-trophy"></i> Leaderboard</a>
+            <a asp-controller="Admin" asp-action="Announcements" class="nav-item"><i class="fa fa-bullhorn"></i> Announcements</a>
+            <a asp-controller="Admin" asp-action="LabRules" class="nav-item"><i class="fa fa-clipboard-list"></i> Lab Rules</a>
+            <a asp-controller="Admin" asp-action="ViewFeedback" class="nav-item"><i class="fa fa-comment-dots"></i> View Feedback</a>
+            <a asp-controller="Admin" asp-action="Statistics" class="nav-item"><i class="fa fa-chart-pie"></i> Statistics</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a asp-controller="Admin" asp-action="Logout" class="nav-item text-danger"><i class="fa fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="sitin-main">
+        <div class="sitin-topbar">
+            <h5 class="topbar-title"><i class="fa fa-trophy me-2 text-warning"></i>Student Leaderboard</h5>
+            <span class="badge bg-warning text-dark">Admin</span>
+        </div>
+        <div class="content-area">
+
+            <!-- Score formula legend -->
+            <div class="formula-bar mb-4">
+                <div class="formula-title"><i class="fa fa-info-circle me-2"></i>Scoring Formula</div>
+                <div class="formula-pills">
+                    <div class="formula-pill pill-points">
+                        <div class="pill-pct">60%</div>
+                        <div class="pill-label"><i class="fa fa-star me-1"></i>Reward Points</div>
+                    </div>
+                    <div class="formula-sep">+</div>
+                    <div class="formula-pill pill-hours">
+                        <div class="pill-pct">20%</div>
+                        <div class="pill-label"><i class="fa fa-clock me-1"></i>Total Hours</div>
+                    </div>
+                    <div class="formula-sep">+</div>
+                    <div class="formula-pill pill-tasks">
+                        <div class="pill-pct">20%</div>
+                        <div class="pill-label"><i class="fa fa-check-circle me-1"></i>Tasks Completed</div>
+                    </div>
+                    <div class="formula-sep">=</div>
+                    <div class="formula-pill pill-total">
+                        <div class="pill-pct">100%</div>
+                        <div class="pill-label"><i class="fa fa-trophy me-1"></i>Final Score</div>
+                    </div>
+                </div>
+            </div>
+
+            @if (!leaderboard.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fa fa-trophy fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No student data available yet.</p>
+                </div>
+            }
+            else
+            {
+                <!-- Top 3 podium -->
+                var top3 = leaderboard.Take(3).ToList();
+                var first  = top3.Count > 0 ? top3[0] : null;
+                var second = top3.Count > 1 ? top3[1] : null;
+                var third  = top3.Count > 2 ? top3[2] : null;
+
+                <div class="podium-row mb-5">
+                    <!-- 2nd place -->
+                    <div class="podium-slot podium-2 @(second == null ? "invisible" : "")">
+                        @if (second != null)
+                        {
+                            <div class="podium-avatar">
+                                @if (!string.IsNullOrEmpty((string?)second.ProfilePic))
+                                {
+                                    <img src="@second.ProfilePic" alt="@second.FullName" />
+                                }
+                                else
+                                {
+                                    <div class="avatar-initials">@(((string)second.FullName).Split(' ')[0][0])@(((string)second.FullName).Split(' ').Last()[0])</div>
+                                }
+                            </div>
+                            <div class="podium-name">@second.FullName</div>
+                            <div class="podium-course">@second.Course</div>
+                            <div class="podium-score">@second.TotalScore<small>/100</small></div>
+                            <div class="podium-block pb-2">
+                                <span class="podium-medal medal-silver">🥈</span>
+                                <div class="podium-rank-label">2nd</div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- 1st place -->
+                    <div class="podium-slot podium-1 @(first == null ? "invisible" : "")">
+                        @if (first != null)
+                        {
+                            <div class="podium-crown">👑</div>
+                            <div class="podium-avatar avatar-lg">
+                                @if (!string.IsNullOrEmpty((string?)first.ProfilePic))
+                                {
+                                    <img src="@first.ProfilePic" alt="@first.FullName" />
+                                }
+                                else
+                                {
+                                    <div class="avatar-initials initials-lg">@(((string)first.FullName).Split(' ')[0][0])@(((string)first.FullName).Split(' ').Last()[0])</div>
+                                }
+                            </div>
+                            <div class="podium-name name-lg">@first.FullName</div>
+                            <div class="podium-course">@first.Course</div>
+                            <div class="podium-score score-lg">@first.TotalScore<small>/100</small></div>
+                            <div class="podium-block pb-1">
+                                <span class="podium-medal medal-gold">🥇</span>
+                                <div class="podium-rank-label">1st</div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- 3rd place -->
+                    <div class="podium-slot podium-3 @(third == null ? "invisible" : "")">
+                        @if (third != null)
+                        {
+                            <div class="podium-avatar">
+                                @if (!string.IsNullOrEmpty((string?)third.ProfilePic))
+                                {
+                                    <img src="@third.ProfilePic" alt="@third.FullName" />
+                                }
+                                else
+                                {
+                                    <div class="avatar-initials">@(((string)third.FullName).Split(' ')[0][0])@(((string)third.FullName).Split(' ').Last()[0])</div>
+                                }
+                            </div>
+                            <div class="podium-name">@third.FullName</div>
+                            <div class="podium-course">@third.Course</div>
+                            <div class="podium-score">@third.TotalScore<small>/100</small></div>
+                            <div class="podium-block pb-3">
+                                <span class="podium-medal medal-bronze">🥉</span>
+                                <div class="podium-rank-label">3rd</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Full Rankings Table -->
+                <div class="dashboard-panel">
+                    <h6 class="panel-title"><i class="fa fa-list-ol me-2 text-purple"></i>Full Rankings</h6>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle lb-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:60px;">Rank</th>
+                                    <th>Student</th>
+                                    <th class="text-center">
+                                        <span class="score-header points-h">⭐ Points</span>
+                                        <div class="score-sub">60%</div>
+                                    </th>
+                                    <th class="text-center">
+                                        <span class="score-header hours-h">🕒 Hours</span>
+                                        <div class="score-sub">20%</div>
+                                    </th>
+                                    <th class="text-center">
+                                        <span class="score-header tasks-h">✅ Tasks</span>
+                                        <div class="score-sub">20%</div>
+                                    </th>
+                                    <th class="text-center" style="min-width:200px;">
+                                        <span class="score-header total-h">🏆 Total Score</span>
+                                        <div class="score-sub">out of 100</div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var entry in leaderboard)
+                                {
+                                    int rank = (int)entry.Rank;
+                                    string rowClass = rank == 1 ? "row-gold" : rank == 2 ? "row-silver" : rank == 3 ? "row-bronze" : "";
+                                    <tr class="@rowClass">
+                                        <td class="text-center">
+                                            @if (rank == 1) { <span class="rank-badge rank-1">🥇 1</span> }
+                                            else if (rank == 2) { <span class="rank-badge rank-2">🥈 2</span> }
+                                            else if (rank == 3) { <span class="rank-badge rank-3">🥉 3</span> }
+                                            else { <span class="rank-num">#@rank</span> }
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="lb-avatar">
+                                                    @if (!string.IsNullOrEmpty((string?)entry.ProfilePic))
+                                                    {
+                                                        <img src="@entry.ProfilePic" alt="" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="lb-initials">@(((string)entry.FullName).Split(' ')[0][0])@(((string)entry.FullName).Split(' ').Last()[0])</div>
+                                                    }
+                                                </div>
+                                                <div>
+                                                    <div class="fw-semibold">@entry.FullName</div>
+                                                    <div class="text-muted" style="font-size:.75rem;">@entry.IdNumber &middot; @entry.Course @entry.YearLevel</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="stat-val points-val">@entry.Points pts</div>
+                                            <div class="score-contrib points-contrib">+@entry.PointsScore</div>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="stat-val hours-val">@entry.Hours h</div>
+                                            <div class="score-contrib hours-contrib">+@entry.HoursScore</div>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="stat-val tasks-val">@entry.Tasks</div>
+                                            <div class="score-contrib tasks-contrib">+@entry.TasksScore</div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="score-bar-wrap flex-grow-1">
+                                                    <div class="score-bar-points" style="width:@(entry.PointsScore)%"></div>
+                                                    <div class="score-bar-hours"  style="width:@(entry.HoursScore)%"></div>
+                                                    <div class="score-bar-tasks"  style="width:@(entry.TasksScore)%"></div>
+                                                </div>
+                                                <div class="total-score-val">@entry.TotalScore</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Formula bar */
+    .formula-bar {
+        background: linear-gradient(135deg, #1e0533, #4b0082);
+        border-radius: 14px; padding: 18px 24px; color: #fff;
+    }
+    .formula-title { font-size: .8rem; font-weight: 600; opacity: .7; margin-bottom: 12px; letter-spacing: .5px; }
+    .formula-pills { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .formula-pill {
+        border-radius: 12px; padding: 10px 18px; text-align: center; min-width: 110px;
+    }
+    .pill-points { background: rgba(234,179,8,.22); border: 1px solid rgba(234,179,8,.4); }
+    .pill-hours  { background: rgba(59,130,246,.22); border: 1px solid rgba(59,130,246,.4); }
+    .pill-tasks  { background: rgba(16,185,129,.22); border: 1px solid rgba(16,185,129,.4); }
+    .pill-total  { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); }
+    .pill-pct  { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+    .pill-label { font-size: .72rem; opacity: .85; margin-top: 3px; }
+    .formula-sep { font-size: 1.4rem; font-weight: 700; opacity: .5; }
+
+    /* Podium */
+    .podium-row {
+        display: flex; justify-content: center; align-items: flex-end;
+        gap: 0; padding: 20px 0 0;
+    }
+    .podium-slot {
+        display: flex; flex-direction: column; align-items: center;
+        width: 200px;
+    }
+    .podium-crown { font-size: 2rem; margin-bottom: 4px; }
+    .podium-avatar {
+        width: 72px; height: 72px; border-radius: 50%; overflow: hidden;
+        border: 4px solid #d1d5db; margin-bottom: 8px;
+        display: flex; align-items: center; justify-content: center;
+        background: #e9e0f8;
+    }
+    .avatar-lg { width: 88px; height: 88px; border-color: #eab308; }
+    .podium-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-initials {
+        font-size: 1.3rem; font-weight: 800; color: #4b0082;
+    }
+    .initials-lg { font-size: 1.6rem; }
+    .podium-name { font-weight: 700; font-size: .88rem; text-align: center; max-width: 160px; }
+    .name-lg { font-size: 1rem; }
+    .podium-course { font-size: .72rem; color: #888; margin-bottom: 4px; }
+    .podium-score { font-size: 1.1rem; font-weight: 800; color: #4b0082; margin-bottom: 8px; }
+    .podium-score small { font-size: .65rem; color: #999; font-weight: 400; }
+    .score-lg { font-size: 1.4rem; }
+    .podium-block {
+        width: 100%; display: flex; flex-direction: column; align-items: center;
+        border-radius: 12px 12px 0 0; padding-top: 12px; min-height: 60px;
+    }
+    .podium-1 .podium-block { background: linear-gradient(180deg,#fef3c7,#fde68a); min-height: 90px; }
+    .podium-2 .podium-block { background: linear-gradient(180deg,#f1f5f9,#e2e8f0); min-height: 60px; }
+    .podium-3 .podium-block { background: linear-gradient(180deg,#fdf4e7,#fde8c8); min-height: 40px; }
+    .podium-medal { font-size: 1.8rem; }
+    .podium-rank-label { font-size: .75rem; font-weight: 700; color: #555; margin-top: 2px; }
+
+    /* Table */
+    .lb-table thead th {
+        background: #1e0533; color: #fff; border: none;
+        padding: 12px 14px; font-size: .82rem;
+    }
+    .score-header { font-size: .85rem; font-weight: 700; }
+    .score-sub { font-size: .68rem; opacity: .65; font-weight: 400; }
+    .points-h { color: #fde68a; }
+    .hours-h  { color: #93c5fd; }
+    .tasks-h  { color: #6ee7b7; }
+    .total-h  { color: #fff; }
+
+    .row-gold   { background: #fffbeb !important; }
+    .row-silver { background: #f8fafc !important; }
+    .row-bronze { background: #fffaf0 !important; }
+
+    .rank-badge {
+        display: inline-block; padding: 3px 10px; border-radius: 20px;
+        font-size: .78rem; font-weight: 700;
+    }
+    .rank-1 { background: #fef3c7; color: #92400e; }
+    .rank-2 { background: #f1f5f9; color: #475569; }
+    .rank-3 { background: #fff7ed; color: #9a3412; }
+    .rank-num { font-size: .85rem; font-weight: 700; color: #6b7280; }
+
+    .lb-avatar {
+        width: 38px; height: 38px; border-radius: 50%; overflow: hidden;
+        background: #e9e0f8; display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+    }
+    .lb-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .lb-initials { font-size: .85rem; font-weight: 800; color: #4b0082; }
+
+    .stat-val { font-weight: 700; font-size: .9rem; }
+    .points-val { color: #d97706; }
+    .hours-val  { color: #2563eb; }
+    .tasks-val  { color: #059669; }
+    .score-contrib { font-size: .7rem; color: #999; }
+    .points-contrib { color: #d97706; }
+    .hours-contrib  { color: #2563eb; }
+    .tasks-contrib  { color: #059669; }
+
+    /* Stacked score bar */
+    .score-bar-wrap {
+        height: 14px; border-radius: 7px; background: #f3f4f6;
+        overflow: hidden; display: flex; position: relative;
+    }
+    .score-bar-points { height: 100%; background: #eab308; transition: width .6s; }
+    .score-bar-hours  { height: 100%; background: #3b82f6; transition: width .6s .1s; }
+    .score-bar-tasks  { height: 100%; background: #10b981; transition: width .6s .2s; }
+    .total-score-val { font-size: 1rem; font-weight: 800; color: #4b0082; min-width: 42px; text-align: right; }
+</style>

@@ -1,0 +1,277 @@
+@model SitIn.Models.Student
+@{
+    ViewData["Title"] = "Reservation";
+    Layout = "_Layout";
+    var myReservations = ViewBag.MyReservations as List<SitIn.Models.Reservation> ?? new List<SitIn.Models.Reservation>();
+    var rooms = new[] { "524", "526", "528", "530", "542", "544" };
+    var reasons = new[] { "C Programming", "Java Programming", "Python Programming", "Web Development", "Database Work", "Research / Thesis", "Online Exam", "ASP.NET", "Other" };
+    var timeSlots = new[] { "07:30 AM - 09:00 AM", "09:00 AM - 10:30 AM", "10:30 AM - 12:00 PM", "01:00 PM - 02:30 PM", "02:30 PM - 04:00 PM", "04:00 PM - 05:30 PM" };
+}
+
+<div class="sitin-layout">
+    <div class="sitin-sidebar">
+        <div class="sidebar-brand">
+            <img src="~/images/ccslogoo.png" alt="CCS" />
+            <span>CCS Sit-In</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a asp-controller="User" asp-action="Dashboard" class="nav-item"><i class="fa fa-home"></i> Home</a>
+            <a asp-controller="User" asp-action="Notifications" class="nav-item"><i class="fa fa-bell"></i> Notifications</a>
+            <a asp-controller="User" asp-action="Reservation" class="nav-item active"><i class="fa fa-calendar-check"></i> Reservation</a>
+            <a asp-controller="User" asp-action="History" class="nav-item"><i class="fa fa-history"></i> Sit-In History</a>
+            <a asp-controller="User" asp-action="Leaderboard" class="nav-item"><i class="fa fa-trophy"></i> Leaderboard</a>
+            <a asp-controller="User" asp-action="Rewards" class="nav-item"><i class="fa fa-star"></i> Rewards</a>
+            <a asp-controller="User" asp-action="EditProfile" class="nav-item"><i class="fa fa-user-edit"></i> Edit Profile</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a asp-controller="Login" asp-action="Logout" class="nav-item text-danger"><i class="fa fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="sitin-main">
+        <div class="sitin-topbar"><h5 class="topbar-title">Room &amp; PC Reservation</h5></div>
+        <div class="content-area">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show small mb-3" role="alert">
+                    <i class="fa fa-check-circle me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show small mb-3" role="alert">
+                    <i class="fa fa-exclamation-circle me-2"></i>@TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="row g-4">
+                <!-- Request Form -->
+                <div class="col-md-5">
+                    <div class="dashboard-panel">
+                        <h6 class="panel-title"><i class="fa fa-calendar-plus me-2 text-purple"></i>Request a Reservation</h6>
+
+                        <form asp-action="SubmitReservation" asp-controller="User" method="post" id="reservationForm">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="reason" id="reasonField" />
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Select Room <span class="text-danger">*</span></label>
+                                <div class="room-grid" id="roomGrid">
+                                    @foreach (var r in rooms)
+                                    {
+                                        <button type="button" class="room-chip" onclick="selectRoom(this, '@r')">
+                                            <i class="fa fa-door-open"></i> @r
+                                        </button>
+                                    }
+                                </div>
+                                <input type="hidden" name="room" id="roomField" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">PC Number <span class="text-muted">(optional)</span></label>
+                                <select class="form-select form-select-sm" name="pcNumber" id="pcSelect">
+                                    <option value="">Any Available PC</option>
+                                    @for (int i = 1; i <= 10; i++)
+                                    {
+                                        <option value="PC-@(i.ToString("D2"))">PC-@(i.ToString("D2"))</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Reason / Purpose <span class="text-danger">*</span></label>
+                                <div class="reason-chips" id="reasonChips">
+                                    @foreach (var rsn in reasons)
+                                    {
+                                        <button type="button" class="reason-chip" onclick="selectReason(this, '@rsn')">@rsn</button>
+                                    }
+                                </div>
+                                <div id="reasonDisplay" class="mt-2 small text-muted" style="display:none;">
+                                    Selected: <strong id="reasonLabel" class="text-purple"></strong>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control form-control-sm" name="reservationDate" id="reservationDate"
+                                       min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Time Slot <span class="text-danger">*</span></label>
+                                <div class="timeslot-grid" id="timeSlotGrid">
+                                    @foreach (var ts in timeSlots)
+                                    {
+                                        <button type="button" class="timeslot-chip" onclick="selectTimeSlot(this, '@ts')">@ts</button>
+                                    }
+                                </div>
+                                <input type="hidden" name="timeSlot" id="timeSlotField" />
+                            </div>
+
+                            <button type="button" class="btn btn-purple w-100 mt-2" onclick="submitReservation()">
+                                <i class="fa fa-paper-plane me-2"></i>Submit Request
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- My Reservations -->
+                <div class="col-md-7">
+                    <div class="dashboard-panel">
+                        <h6 class="panel-title"><i class="fa fa-list-alt me-2 text-purple"></i>My Reservations</h6>
+
+                        @if (!myReservations.Any())
+                        {
+                            <div class="text-center py-4">
+                                <i class="fa fa-calendar fa-3x text-muted mb-2"></i>
+                                <p class="text-muted small">No reservations yet. Submit a request on the left.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="res-list">
+                                @foreach (var res in myReservations)
+                                {
+                                    <div class="res-card @(res.Status == "Approved" ? "res-approved" : res.Status == "Rejected" ? "res-rejected" : "res-pending")">
+                                        <div class="res-card-header">
+                                            <div>
+                                                <span class="res-room"><i class="fa fa-door-open me-1"></i>Room @res.Room</span>
+                                                @if (!string.IsNullOrEmpty(res.PcNumber) && res.PcNumber != "Any")
+                                                {
+                                                    <span class="res-pc"><i class="fa fa-desktop me-1"></i>@res.PcNumber</span>
+                                                }
+                                            </div>
+                                            <span class="res-status-badge @(res.Status == "Approved" ? "badge-approved" : res.Status == "Rejected" ? "badge-rejected" : "badge-pending")">
+                                                @(res.Status == "Approved" ? "✓" : res.Status == "Rejected" ? "✗" : "⏳") @res.Status
+                                            </span>
+                                        </div>
+                                        <div class="res-card-body">
+                                            <div class="res-detail"><i class="fa fa-calendar-day me-1 text-muted"></i>@res.ReservationDate.ToString("MMM dd, yyyy")</div>
+                                            <div class="res-detail"><i class="fa fa-clock me-1 text-muted"></i>@res.TimeSlot</div>
+                                            <div class="res-detail"><i class="fa fa-tag me-1 text-muted"></i>@res.Reason</div>
+                                            @if (!string.IsNullOrEmpty(res.AdminRemarks))
+                                            {
+                                                <div class="res-remarks"><i class="fa fa-comment me-1"></i>Admin: @res.AdminRemarks</div>
+                                            }
+                                        </div>
+                                        <div class="res-card-footer">
+                                            <small class="text-muted">Requested @res.RequestedAt.ToString("MMM dd, yyyy hh:mm tt")</small>
+                                            @if (res.Status == "Pending")
+                                            {
+                                                <form asp-action="CancelReservation" asp-controller="User" method="post" style="display:inline;">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@res.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger ms-2"
+                                                            onclick="return confirm('Cancel this reservation?')">
+                                                        <i class="fa fa-times"></i> Cancel
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .room-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .room-chip {
+        padding: 6px 14px; border-radius: 8px; border: 2px solid #d0b8f5;
+        background: #f8f4ff; color: #4b0082; font-size: .82rem; font-weight: 600;
+        cursor: pointer; transition: all .2s;
+    }
+    .room-chip:hover { background: #e9e0f8; border-color: #7b2fbe; }
+    .room-chip.selected { background: #6f42c1; color: #fff; border-color: #6f42c1; }
+
+    .timeslot-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .timeslot-chip {
+        padding: 5px 10px; border-radius: 20px; border: 2px solid #d0b8f5;
+        background: #f8f4ff; color: #4b0082; font-size: .78rem; font-weight: 500;
+        cursor: pointer; transition: all .2s;
+    }
+    .timeslot-chip:hover { background: #e9e0f8; }
+    .timeslot-chip.selected { background: #6f42c1; color: #fff; border-color: #6f42c1; }
+
+    .btn-purple { background: #6f42c1; color: #fff; border: none; font-weight: 600; border-radius: 8px; }
+    .btn-purple:hover { background: #5a34a0; color: #fff; }
+    .text-purple { color: #6f42c1 !important; }
+
+    .res-list { display: flex; flex-direction: column; gap: 12px; max-height: 600px; overflow-y: auto; }
+    .res-card {
+        border-radius: 10px; border-left: 5px solid #ccc;
+        background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        overflow: hidden;
+    }
+    .res-pending { border-left-color: #f59e0b; }
+    .res-approved { border-left-color: #10b981; }
+    .res-rejected { border-left-color: #ef4444; }
+
+    .res-card-header {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 10px 14px; background: #f9f7ff;
+        border-bottom: 1px solid #ede8fb;
+    }
+    .res-room { font-weight: 700; color: #4b0082; font-size: .9rem; }
+    .res-pc { margin-left: 10px; color: #6f42c1; font-size: .82rem; }
+    .res-status-badge {
+        font-size: .75rem; font-weight: 700; padding: 3px 10px;
+        border-radius: 20px;
+    }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-approved { background: #d1fae5; color: #065f46; }
+    .badge-rejected { background: #fee2e2; color: #991b1b; }
+
+    .res-card-body { padding: 10px 14px; }
+    .res-detail { font-size: .82rem; color: #444; margin-bottom: 3px; }
+    .res-remarks { font-size: .8rem; color: #6f42c1; margin-top: 6px; background: #f3eeff; border-radius: 6px; padding: 5px 8px; }
+
+    .res-card-footer {
+        padding: 8px 14px; background: #faf9ff;
+        border-top: 1px solid #ede8fb; display: flex; align-items: center;
+    }
+</style>
+
+<script>
+    function selectRoom(btn, room) {
+        document.querySelectorAll('.room-chip').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('roomField').value = room;
+    }
+
+    function selectReason(btn, reason) {
+        document.querySelectorAll('.reason-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('reasonField').value = reason;
+        document.getElementById('reasonLabel').textContent = reason;
+        document.getElementById('reasonDisplay').style.display = 'block';
+    }
+
+    function selectTimeSlot(btn, slot) {
+        document.querySelectorAll('.timeslot-chip').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('timeSlotField').value = slot;
+    }
+
+    function submitReservation() {
+        const room = document.getElementById('roomField').value;
+        const reason = document.getElementById('reasonField').value;
+        const date = document.getElementById('reservationDate').value;
+        const slot = document.getElementById('timeSlotField').value;
+
+        if (!room) { alert('Please select a room.'); return; }
+        if (!reason) { alert('Please select a reason/purpose.'); return; }
+        if (!date) { alert('Please select a date.'); return; }
+        if (!slot) { alert('Please select a time slot.'); return; }
+
+        document.getElementById('reservationForm').submit();
+    }
+</script>

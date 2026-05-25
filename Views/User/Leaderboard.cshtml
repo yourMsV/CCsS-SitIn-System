@@ -1,0 +1,288 @@
+@model SitIn.Models.Student
+@{
+    ViewData["Title"] = "Leaderboard";
+    Layout = "_Layout";
+    var leaderboard = ViewBag.Leaderboard as List<dynamic> ?? new List<dynamic>();
+    var top3 = leaderboard.Take(3).ToList();
+    var rest = leaderboard.Skip(3).ToList();
+}
+
+<div class="sitin-layout">
+    <div class="sitin-sidebar">
+        <div class="sidebar-brand"><img src="~/images/ccslogoo.png" alt="CCS" /><span>CCS Sit-In</span></div>
+        <div class="sidebar-profile">
+            @if (!string.IsNullOrEmpty(Model.ProfilePicture))
+            { <img src="@Model.ProfilePicture" class="profile-pic" alt="Profile" /> }
+            else
+            { <div class="profile-pic-placeholder"><i class="fa fa-user"></i></div> }
+            <div class="profile-info">
+                <div class="profile-name">@Model.FullName</div>
+                <div class="profile-meta">@Model.Course — Year @Model.YearLevel</div>
+                <div class="profile-credits"><i class="fa fa-ticket-alt me-1"></i> @Model.SitInCredits sit-in credits left</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a asp-controller="User" asp-action="Dashboard"    class="nav-item"><i class="fa fa-home"></i> Home</a>
+            <a asp-controller="User" asp-action="Notifications" class="nav-item"><i class="fa fa-bell"></i> Notifications</a>
+            <a asp-controller="User" asp-action="Reservation"  class="nav-item"><i class="fa fa-calendar-check"></i> Reservation</a>
+            <a asp-controller="User" asp-action="History"      class="nav-item"><i class="fa fa-history"></i> Sit-In History</a>
+            <a asp-controller="User" asp-action="Leaderboard"  class="nav-item active"><i class="fa fa-trophy"></i> Leaderboard</a>
+            <a asp-controller="User" asp-action="Rewards"      class="nav-item"><i class="fa fa-star"></i> Rewards</a>
+            <a asp-controller="User" asp-action="EditProfile"  class="nav-item"><i class="fa fa-user-edit"></i> Edit Profile</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a asp-controller="Login" asp-action="Logout" class="nav-item text-danger"><i class="fa fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="sitin-main">
+        <div class="sitin-topbar">
+            <h5 class="topbar-title"><i class="fa fa-trophy me-2 text-warning"></i>Leaderboard</h5>
+            <span class="badge bg-purple">@leaderboard.Count students ranked</span>
+        </div>
+
+        <div class="content-area">
+
+            @if (!leaderboard.Any())
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="fa fa-trophy fa-3x mb-3 text-warning opacity-50"></i>
+                    <p>No students ranked yet. Start sitting in to appear on the leaderboard!</p>
+                </div>
+            }
+            else
+            {
+                <!-- ── Podium (Top 3) ── -->
+                <div class="podium-section mb-5">
+                    <div class="podium-wrap">
+
+                        @* 2nd place (left) *@
+                        @if (top3.Count >= 2)
+                        {
+                            var s = top3[1];
+                            string init2 = GetInitials((string)s.FullName);
+                            <div class="podium-card podium-2 @(s.IsCurrentUser ? "is-me" : "")">
+                                <div class="podium-medal">🥈</div>
+                                <div class="podium-avatar">
+                                    @if (!string.IsNullOrEmpty((string)s.ProfilePic))
+                                    { <img src="@s.ProfilePic" alt="" /> }
+                                    else { <span>@init2</span> }
+                                </div>
+                                <div class="podium-name">@s.FullName @if (s.IsCurrentUser){<span class="you-badge">You</span>}</div>
+                                <div class="podium-course">@s.Course</div>
+                                <div class="podium-score">@s.TotalScore <small>pts</small></div>
+                                <div class="podium-block block-2"><span>2</span></div>
+                            </div>
+                        }
+
+                        @* 1st place (center) *@
+                        @if (top3.Count >= 1)
+                        {
+                            var s = top3[0];
+                            string init1 = GetInitials((string)s.FullName);
+                            <div class="podium-card podium-1 @(s.IsCurrentUser ? "is-me" : "")">
+                                <div class="podium-crown">👑</div>
+                                <div class="podium-medal">🥇</div>
+                                <div class="podium-avatar podium-avatar-lg">
+                                    @if (!string.IsNullOrEmpty((string)s.ProfilePic))
+                                    { <img src="@s.ProfilePic" alt="" /> }
+                                    else { <span>@init1</span> }
+                                </div>
+                                <div class="podium-name">@s.FullName @if (s.IsCurrentUser){<span class="you-badge">You</span>}</div>
+                                <div class="podium-course">@s.Course</div>
+                                <div class="podium-score">@s.TotalScore <small>pts</small></div>
+                                <div class="podium-block block-1"><span>1</span></div>
+                            </div>
+                        }
+
+                        @* 3rd place (right) *@
+                        @if (top3.Count >= 3)
+                        {
+                            var s = top3[2];
+                            string init3 = GetInitials((string)s.FullName);
+                            <div class="podium-card podium-3 @(s.IsCurrentUser ? "is-me" : "")">
+                                <div class="podium-medal">🥉</div>
+                                <div class="podium-avatar">
+                                    @if (!string.IsNullOrEmpty((string)s.ProfilePic))
+                                    { <img src="@s.ProfilePic" alt="" /> }
+                                    else { <span>@init3</span> }
+                                </div>
+                                <div class="podium-name">@s.FullName @if (s.IsCurrentUser){<span class="you-badge">You</span>}</div>
+                                <div class="podium-course">@s.Course</div>
+                                <div class="podium-score">@s.TotalScore <small>pts</small></div>
+                                <div class="podium-block block-3"><span>3</span></div>
+                            </div>
+                        }
+
+                    </div>
+                </div>
+
+                <!-- ── Full Rankings Table ── -->
+                <div class="dashboard-panel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="panel-title mb-0"><i class="fa fa-list-ol me-2 text-purple"></i>Full Rankings</h6>
+                        <small class="text-muted">Score = 60% Points + 20% Hours + 20% Sessions</small>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle small mb-0">
+                            <thead class="table-purple">
+                                <tr>
+                                    <th style="width:50px">Rank</th>
+                                    <th>Student</th>
+                                    <th>Course</th>
+                                    <th class="text-center">Points</th>
+                                    <th class="text-center">Sessions</th>
+                                    <th class="text-center">Hours</th>
+                                    <th class="text-center">Score</th>
+                                    <th style="width:120px">Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var s in leaderboard)
+                                {
+                                    string rowClass = s.IsCurrentUser ? "table-active-me" : "";
+                                    string rankDisplay = s.Rank == 1 ? "🥇" : s.Rank == 2 ? "🥈" : s.Rank == 3 ? "🥉" : $"#{s.Rank}";
+                                    string init = GetInitials((string)s.FullName);
+                                    int barWidth = s.TotalScore > 0 ? (int)Math.Min((double)s.TotalScore, 100) : 0;
+
+                                    <tr class="@rowClass">
+                                        <td class="text-center fw-bold">
+                                            <span class="rank-badge rank-@(s.Rank <= 3 ? s.Rank.ToString() : "other")">@rankDisplay</span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="lb-avatar-sm">
+                                                    @if (!string.IsNullOrEmpty((string)s.ProfilePic))
+                                                    { <img src="@s.ProfilePic" alt="" /> }
+                                                    else { <span>@init</span> }
+                                                </div>
+                                                <div>
+                                                    <div class="fw-semibold">
+                                                        @s.FullName
+                                                        @if (s.IsCurrentUser)
+                                                        { <span class="badge bg-purple ms-1" style="font-size:.65rem;">You</span> }
+                                                    </div>
+                                                    <div class="text-muted" style="font-size:.72rem;">@s.IdNumber</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><span class="badge bg-purple-soft text-purple">@s.Course</span></td>
+                                        <td class="text-center fw-bold text-warning">@s.Points</td>
+                                        <td class="text-center">@s.Sessions</td>
+                                        <td class="text-center">@s.Hours h</td>
+                                        <td class="text-center fw-bold text-purple">@s.TotalScore</td>
+                                        <td>
+                                            <div class="score-bar-bg">
+                                                <div class="score-bar-fill" style="width:@(barWidth)%"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetInitials(string fullName)
+    {
+        if (string.IsNullOrWhiteSpace(fullName)) return "?";
+        var parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2) return $"{parts[0][0]}{parts[^1][0]}".ToUpper();
+        return parts[0][0].ToString().ToUpper();
+    }
+}
+
+<style>
+    .bg-purple        { background: #6f42c1 !important; }
+    .text-purple      { color: #6f42c1 !important; }
+    .table-purple th  { background: #6f42c1; color: #fff; }
+    .bg-purple-soft   { background: #ede8fb; }
+
+    /* ── Podium ── */
+    .podium-section { padding: 10px 0 0; }
+    .podium-wrap {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 16px;
+        min-height: 280px;
+        padding-bottom: 0;
+    }
+
+    .podium-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        position: relative;
+    }
+    .podium-card.is-me .podium-avatar,
+    .podium-card.is-me .podium-avatar-lg { box-shadow: 0 0 0 3px #6f42c1, 0 0 0 6px #c4b5fd; }
+
+    .podium-crown  { font-size: 1.6rem; margin-bottom: -4px; }
+    .podium-medal  { font-size: 1.5rem; margin-bottom: 6px; }
+
+    .podium-avatar {
+        width: 56px; height: 56px;
+        border-radius: 50%;
+        background: #e9e0f8;
+        display: flex; align-items: center; justify-content: center;
+        overflow: hidden;
+        font-size: .9rem; font-weight: 800; color: #4b0082;
+        border: 3px solid #fff;
+        box-shadow: 0 4px 12px rgba(0,0,0,.15);
+        margin-bottom: 8px;
+    }
+    .podium-avatar-lg {
+        width: 72px !important; height: 72px !important;
+        font-size: 1.1rem !important;
+    }
+    .podium-avatar img, .podium-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+
+    .podium-name   { font-weight: 700; font-size: .82rem; color: #1a1a2e; max-width: 110px; line-height: 1.2; margin-bottom: 2px; }
+    .podium-course { font-size: .7rem; color: #888; margin-bottom: 4px; }
+    .podium-score  { font-size: .88rem; font-weight: 800; color: #6f42c1; margin-bottom: 8px; }
+    .podium-score small { font-size: .65rem; font-weight: 400; color: #aaa; }
+
+    .you-badge { font-size: .62rem; background: #6f42c1; color: #fff; border-radius: 10px; padding: 1px 6px; margin-left: 3px; vertical-align: middle; }
+
+    .podium-block {
+        width: 100%; border-radius: 10px 10px 0 0;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.3rem; font-weight: 900; color: rgba(255,255,255,.7);
+    }
+    .block-1 { height: 100px; background: linear-gradient(180deg, #f59e0b, #d97706); width: 120px; }
+    .block-2 { height: 75px;  background: linear-gradient(180deg, #94a3b8, #64748b); width: 105px; }
+    .block-3 { height: 55px;  background: linear-gradient(180deg, #cd7c2f, #a86121); width: 105px; }
+
+    /* ── Table ── */
+    .table-active-me { background: #f5f0ff !important; }
+    .rank-badge { font-size: .85rem; }
+    .rank-other { color: #aaa; font-weight: 700; }
+
+    .lb-avatar-sm {
+        width: 34px; height: 34px;
+        border-radius: 50%;
+        background: #e9e0f8;
+        display: flex; align-items: center; justify-content: center;
+        overflow: hidden; flex-shrink: 0;
+        font-size: .72rem; font-weight: 800; color: #4b0082;
+    }
+    .lb-avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+
+    .score-bar-bg {
+        height: 7px; background: #ede8fb;
+        border-radius: 10px; overflow: hidden;
+    }
+    .score-bar-fill {
+        height: 100%; background: linear-gradient(90deg, #7b2fbe, #a855f7);
+        border-radius: 10px;
+        transition: width .6s ease;
+    }
+</style>

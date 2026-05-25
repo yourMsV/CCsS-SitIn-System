@@ -1,0 +1,87 @@
+@model SitIn.Models.LoginModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = "_Layout";
+}
+
+<div class="auth-page d-flex justify-content-center align-items-center">
+    <div class="auth-logo-side d-none d-md-flex flex-column align-items-center justify-content-center">
+        <img src="~/images/uc-logo (1).png" alt="UC Logo" class="auth-logo" />
+        <h4 class="text-white mt-3 fw-bold">University of Cebu</h4>
+        <p class="text-white-50">Main Campus</p>
+    </div>
+
+    <div class="auth-logo-side d-none d-md-flex flex-column align-items-center justify-content-center">
+        <img src="~/images/ccslogoo.png" alt="CCS Logo" class="auth-logo" />
+        <h4 class="text-white mt-3 fw-bold">CCS Sit-In System</h4>
+        <p class="text-white-50">College of Computer Studies</p>"
+    </div>
+
+    
+
+    <div class="auth-form-side d-flex align-items-center justify-content-center">
+        <div class="auth-card">
+            <div class="text-center mb-4">
+                <img src="~/images/ccslogoo.png" alt="Logo" class="d-md-none mb-2" style="width:60px;" />
+                <h5 class="fw-bold text-white">Welcome Back</h5>
+                <p class="text-white-50 small">Sign in to your account</p>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success py-2 small">@TempData["Success"]</div>
+            }
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger py-2 small">@ViewBag.Error</div>
+            }
+
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+                <div class="mb-3">
+                    <label class="form-label text-white-50 small">ID Number</label>
+                    <input asp-for="IdNumber" class="form-control auth-input" placeholder="123456789" />
+                    <span asp-validation-for="IdNumber" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-white-50 small">Password</label>
+                    <div class="input-group">
+                        <input asp-for="Password" id="passwordField" type="password" class="form-control auth-input" placeholder="Enter password" />
+                        <button type="button" class="btn btn-outline-secondary toggle-pw" onclick="togglePw()">
+                            <i class="fa fa-eye" id="pwIcon"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label class="form-check-label text-white-50 small">Remember me</label>
+                    </div>
+                    <a href="#" class="text-white-50 small">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-auth w-100">Login</button>
+
+                <p class="text-center text-white-50 small mt-3">
+                    Don't have an account?
+                    <a asp-controller="Register" asp-action="Register" class="text-white fw-bold">Register</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePw() {
+            var f = document.getElementById('passwordField');
+            var i = document.getElementById('pwIcon');
+            if (f.type === 'password') { f.type = 'text'; i.className = 'fa fa-eye-slash'; }
+            else { f.type = 'password'; i.className = 'fa fa-eye'; }
+        }
+    </script>
+}

@@ -1,0 +1,52 @@
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "_Layout";
+    var announcements = ViewBag.Announcements as List<SitIn.Models.Announcement>;
+}
+<div class="sitin-layout">
+    <div class="sitin-sidebar">
+        <div class="sidebar-brand"><img src="~/images/ccslogoo.png" alt="CCS" /><span>CCS Sit-In</span></div>
+        <nav class="sidebar-nav">
+            <a asp-controller="User" asp-action="Dashboard" class="nav-item"><i class="fa fa-home"></i> Home</a>
+            <a asp-controller="User" asp-action="Notifications" class="nav-item active"><i class="fa fa-bell"></i> Notifications</a>
+            <a asp-controller="User" asp-action="Reservation" class="nav-item"><i class="fa fa-calendar-check"></i> Reservation</a>
+            <a asp-controller="User" asp-action="History" class="nav-item"><i class="fa fa-history"></i> Sit-In History</a>
+            <a asp-controller="User" asp-action="Leaderboard" class="nav-item"><i class="fa fa-trophy"></i> Leaderboard</a>
+            <a asp-controller="User" asp-action="Rewards" class="nav-item"><i class="fa fa-star"></i> Rewards</a>
+            <a asp-controller="User" asp-action="EditProfile" class="nav-item"><i class="fa fa-user-edit"></i> Edit Profile</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a asp-controller="Login" asp-action="Logout" class="nav-item text-danger"><i class="fa fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+    <div class="sitin-main">
+        <div class="sitin-topbar"><h5 class="topbar-title">Announcements</h5></div>
+        <div class="content-area">
+            <div class="dashboard-panel">
+                <h6 class="panel-title mb-4"><i class="fa fa-bullhorn me-2 text-purple"></i>Posted Announcements</h6>
+                @if (announcements == null || !announcements.Any())
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa fa-bell-slash fa-3x mb-3"></i>
+                        <p>No announcements yet. Check back later.</p>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var ann in announcements)
+                    {
+                        <div class="ann-card mb-3">
+                            <div class="ann-meta"><i class="fa fa-user-shield me-1"></i>@ann.PostedBy <span class="text-muted ms-2">@ann.PostedDate.ToString("MMMM dd, yyyy hh:mm tt")</span></div>
+                            <div class="ann-body mt-1">@ann.Content</div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .ann-card { background: #f8f4ff; border-left: 4px solid #7b2fbe; border-radius: 0 8px 8px 0; padding: 14px 18px; }
+    .ann-meta { font-size: .8rem; font-weight: 700; color: #4b0082; }
+    .ann-body { font-size: .92rem; color: #333; }
+</style>

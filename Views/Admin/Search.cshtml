@@ -1,0 +1,135 @@
+@model List<SitIn.Models.Student>
+@{
+    ViewData["Title"] = "Search Students";
+    Layout = "_Layout";
+    string query = ViewBag.Query ?? "";
+}
+
+<div class="sitin-layout">
+    <div class="sitin-sidebar admin-sidebar">
+        <div class="sidebar-brand">
+            <img src="~/images/ccslogoo.png" alt="CCS" />
+            <span>CCS Admin</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a asp-controller="Admin" asp-action="Dashboard" class="nav-item"><i class="fa fa-tachometer-alt"></i> Dashboard</a>
+            <a asp-controller="Admin" asp-action="Students" class="nav-item"><i class="fa fa-id-card"></i> Students</a>
+            <a asp-controller="Admin" asp-action="Search" class="nav-item active"><i class="fa fa-search"></i> Search Students</a>
+            <a asp-controller="Admin" asp-action="CurrentSitIn" class="nav-item"><i class="fa fa-users"></i> Current Sit-In</a>
+            <a asp-controller="Admin" asp-action="SitInRecords" class="nav-item"><i class="fa fa-list-alt"></i> Sit-In Records</a>
+            <a asp-controller="Admin" asp-action="Reservations" class="nav-item"><i class="fa fa-calendar-check"></i> Reservations</a>
+            <a asp-controller="Admin" asp-action="Leaderboard" class="nav-item"><i class="fa fa-trophy"></i> Leaderboard</a>
+            <a asp-controller="Admin" asp-action="Announcements" class="nav-item"><i class="fa fa-bullhorn"></i> Announcements</a>
+            <a asp-controller="Admin" asp-action="LabRules" class="nav-item"><i class="fa fa-clipboard-list"></i> Lab Rules</a>
+            <a asp-controller="Admin" asp-action="ViewFeedback" class="nav-item"><i class="fa fa-comment-dots"></i> View Feedback</a>
+            <a asp-controller="Admin" asp-action="Statistics" class="nav-item"><i class="fa fa-chart-pie"></i> Statistics</a>
+            
+        </nav>
+        <div class="sidebar-footer">
+            <a asp-controller="Admin" asp-action="Logout" class="nav-item text-danger">
+                <i class="fa fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="sitin-main">
+        <div class="sitin-topbar">
+            <h5 class="topbar-title">Search Students</h5>
+            <span class="badge bg-warning text-dark">Admin</span>
+        </div>
+
+        <div class="content-area">
+
+            <div class="search-panel mb-4">
+                <div class="search-bar-big">
+                    <i class="fa fa-search search-bar-icon"></i>
+                    <form asp-action="Search" asp-controller="Admin" method="get" class="d-flex w-100 align-items-center">
+                        <input type="text" name="query" value="@query"
+                               class="search-bar-input"
+                               placeholder="Search by ID Number, Name, Course, or Email..."
+                               autofocus autocomplete="off" />
+                        <button type="submit" class="btn btn-purple px-4">
+                            Search
+                        </button>
+                    </form>
+                </div>
+                <p class="text-muted small mt-2 ps-2">
+                    Search students by ID, full name, course, or email address.
+                </p>
+            </div>
+
+
+            @if (!string.IsNullOrEmpty(query))
+            {
+                <div class="dashboard-panel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="panel-title mb-0">
+                            <i class="fa fa-users me-2 text-purple"></i>Search Results for "@query"
+                        </h6>
+                        <span class="badge bg-purple">@Model.Count found</span>
+                    </div>
+
+                    @if (!Model.Any())
+                    {
+                        <div class="text-center py-4 text-muted">
+                            <i class="fa fa-user-slash fa-2x mb-2"></i>
+                            <p>No students found matching "@query".</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-purple">
+                                    <tr>
+                                        <th>ID Number</th>
+                                        <th>Full Name</th>
+                                        <th>Course</th>
+                                        <th>Year</th>
+                                        <th>Email</th>
+                                        <th>Credits</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var s in Model)
+                                    {
+                                        <tr>
+                                            <td class="fw-bold">@s.IdNumber</td>
+                                            <td>@s.FullName</td>
+                                            <td><span class="badge bg-purple-light text-purple">@s.Course</span></td>
+                                            <td>@s.YearLevel</td>
+                                            <td class="small">@s.Email</td>
+                                            <td>
+                                                <span class="badge @(s.SitInCredits > 5 ? "bg-success" : "bg-danger")">
+                                                    @s.SitInCredits / 30
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @if (s.IsCurrentlySittingIn)
+                                                {
+                                                    <span class="badge bg-success"><i class="fa fa-circle me-1"></i>Active</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">Inactive</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <a asp-controller="Admin" asp-action="EditStudent" asp-route-id="@s.IdNumber"
+                                                   class="btn btn-sm btn-outline-purple">
+                                                    <i class="fa fa-edit"></i> Edit
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

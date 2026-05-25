@@ -1,0 +1,227 @@
+@{
+    ViewData["Title"] = "Statistics";
+    Layout = "_Layout";
+    var labels = ViewBag.StatLabels as List<string> ?? new List<string>();
+    var counts = ViewBag.StatCounts as List<int> ?? new List<int>();
+    var totalStudents = (int)ViewBag.TotalStudents;
+    var currentSitIns = (int)ViewBag.CurrentSitIns;
+    var totalSitIns = (int)ViewBag.TotalSitIns;
+}
+
+<div class="sitin-layout">
+    <div class="sitin-sidebar admin-sidebar">
+        <div class="sidebar-brand">
+            <img src="~/images/ccslogoo.png" alt="CCS" />
+            <span>CCS Admin</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a asp-controller="Admin" asp-action="Dashboard" class="nav-item"><i class="fa fa-tachometer-alt"></i> Dashboard</a>
+            <a asp-controller="Admin" asp-action="Students" class="nav-item"><i class="fa fa-id-card"></i> Students</a>
+            <a asp-controller="Admin" asp-action="Search" class="nav-item"><i class="fa fa-search"></i> Search Students</a>
+            <a asp-controller="Admin" asp-action="CurrentSitIn" class="nav-item"><i class="fa fa-users"></i> Current Sit-In</a>
+            <a asp-controller="Admin" asp-action="SitInRecords" class="nav-item"><i class="fa fa-list-alt"></i> Sit-In Records</a>
+            <a asp-controller="Admin" asp-action="Reservations" class="nav-item"><i class="fa fa-calendar-check"></i> Reservations</a>
+            <a asp-controller="Admin" asp-action="Leaderboard" class="nav-item"><i class="fa fa-trophy"></i> Leaderboard</a>
+            <a asp-controller="Admin" asp-action="Announcements" class="nav-item"><i class="fa fa-bullhorn"></i> Announcements</a>
+            <a asp-controller="Admin" asp-action="LabRules" class="nav-item"><i class="fa fa-clipboard-list"></i> Lab Rules</a>
+            <a asp-controller="Admin" asp-action="ViewFeedback" class="nav-item"><i class="fa fa-comment-dots"></i> View Feedback</a>
+            <a asp-controller="Admin" asp-action="Statistics" class="nav-item active"><i class="fa fa-chart-pie"></i> Statistics</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a asp-controller="Admin" asp-action="Logout" class="nav-item text-danger"><i class="fa fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="sitin-main">
+        <div class="sitin-topbar">
+            <h5 class="topbar-title">Statistics</h5>
+            <span class="badge bg-info text-dark fs-6"><i class="fa fa-chart-bar me-1"></i>Overview</span>
+        </div>
+
+        <div class="content-area">
+
+            <!-- Summary cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="stat-summary-card border-purple">
+                        <div class="stat-icon bg-purple-light"><i class="fa fa-users text-purple"></i></div>
+                        <div>
+                            <div class="stat-label">Students Registered</div>
+                            <div class="stat-value text-purple">@totalStudents</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-summary-card border-success">
+                        <div class="stat-icon bg-green-light"><i class="fa fa-door-open text-success"></i></div>
+                        <div>
+                            <div class="stat-label">Currently Sit-In</div>
+                            <div class="stat-value text-success">@currentSitIns</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-summary-card border-info">
+                        <div class="stat-icon bg-blue-light"><i class="fa fa-history text-info"></i></div>
+                        <div>
+                            <div class="stat-label">Total Sit-In</div>
+                            <div class="stat-value text-info">@totalSitIns</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart + breakdown -->
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="dashboard-panel h-100">
+                        <h6 class="panel-title mb-3">
+                            <i class="fa fa-chart-pie me-2 text-purple"></i>Sit-In Sessions by Reason
+                        </h6>
+                        @if (!labels.Any())
+                        {
+                            <div class="text-center py-5 text-muted">
+                                <i class="fa fa-chart-pie fa-3x mb-3"></i>
+                                <p>No sit-in data available yet.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <canvas id="sitInPieChart" style="max-height:320px;"></canvas>
+                        }
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="dashboard-panel h-100">
+                        <h6 class="panel-title mb-3">
+                            <i class="fa fa-list me-2 text-info"></i>Breakdown by Reason
+                        </h6>
+                        @if (!labels.Any())
+                        {
+                            <p class="text-muted small">No data yet.</p>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Reason</th>
+                                            <th class="text-end">Sessions</th>
+                                            <th class="text-end">Share</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (int i = 0; i < labels.Count; i++)
+                                        {
+                                            double pct = totalSitIns > 0 ? Math.Round((double)counts[i] / totalSitIns * 100, 1) : 0;
+                                            <tr>
+                                                <td>
+                                                    <span class="Reason-dot" style="background:var(--Reason-color-@i)"></span>
+                                                    @labels[i]
+                                                </td>
+                                                <td class="text-end fw-bold">@counts[i]</td>
+                                                <td class="text-end text-muted">@pct%</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="table-light">
+                                            <td class="fw-bold">Total</td>
+                                            <td class="text-end fw-bold">@totalSitIns</td>
+                                            <td class="text-end">100%</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const COLORS = ['#4472C4','#ED7D31','#A9D18E','#FFC000','#FF0000','#7030A0','#00B0F0','#FF69B4','#70AD47','#9DC3E6'];
+
+    const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(labels));
+    const counts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(counts));
+
+    if (labels.length > 0) {
+        // inject CSS color variables for breakdown table dots
+        const style = document.createElement('style');
+        labels.forEach((_, i) => {
+                style.textContent += `--Reason-color-${i}: ${COLORS[i % COLORS.length]};`;
+        });
+        document.documentElement.appendChild(style);
+
+        const ctx = document.getElementById('sitInPieChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: counts,
+                    backgroundColor: labels.map((_, i) => COLORS[i % COLORS.length]),
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { font: { size: 12 }, padding: 14 }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                const pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
+                                return ` ${ctx.label}: ${ctx.parsed} sessions (${pct}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+}
+
+<style>
+    .stat-summary-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: #fff;
+        border-radius: 10px;
+        padding: 18px 20px;
+        border-left: 5px solid #ccc;
+        box-shadow: 0 2px 8px rgba(0,0,0,.07);
+    }
+    .stat-summary-card.border-purple { border-left-color: #7b2fbe; }
+    .stat-summary-card.border-success { border-left-color: #28a745; }
+    .stat-summary-card.border-info    { border-left-color: #17a2b8; }
+    .stat-icon {
+        width: 48px; height: 48px;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.3rem; flex-shrink: 0;
+    }
+    .stat-label { font-size: .78rem; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .stat-value  { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+    .Reason-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 6px;
+        vertical-align: middle;
+    }
+</style>

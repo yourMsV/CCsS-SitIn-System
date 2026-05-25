@@ -1,0 +1,157 @@
+@model SitIn.Models.Student
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_Layout";
+    var announcements = ViewBag.Announcements as List<SitIn.Models.Announcement>;
+    var labRules = ViewBag.LabRules as List<SitIn.Models.LabRule>;
+}
+
+<div class="sitin-layout">
+    <div class="sitin-sidebar">
+        <div class="sidebar-brand"><img src="~/images/ccslogoo.png" alt="CCS" /><span>CCS Sit-In</span></div>
+        <div class="sidebar-profile">
+            @if (!string.IsNullOrEmpty(Model.ProfilePicture))
+            { <img src="@Model.ProfilePicture" class="profile-pic" alt="Profile" /> }
+            else
+            { <div class="profile-pic-placeholder"><i class="fa fa-user"></i></div> }
+            <div class="profile-info">
+                <div class="profile-name">@Model.FullName</div>
+                <div class="profile-meta">@Model.Course — Year @Model.YearLevel</div>
+                <div class="profile-credits"><i class="fa fa-ticket-alt me-1"></i> @Model.SitInCredits sit-in credits left</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a asp-controller="User" asp-action="Dashboard" class="nav-item active"><i class="fa fa-home"></i> Home</a>
+            <a asp-controller="User" asp-action="Notifications" class="nav-item"><i class="fa fa-bell"></i> Notifications</a>
+            <a asp-controller="User" asp-action="Reservation" class="nav-item"><i class="fa fa-calendar-check"></i> Reservation</a>
+            <a asp-controller="User" asp-action="History" class="nav-item"><i class="fa fa-history"></i> Sit-In History</a>
+            <a asp-controller="User" asp-action="Leaderboard" class="nav-item"><i class="fa fa-trophy"></i> Leaderboard</a>
+            <a asp-controller="User" asp-action="Rewards" class="nav-item"><i class="fa fa-star"></i> Rewards</a>
+            <a asp-controller="User" asp-action="EditProfile" class="nav-item"><i class="fa fa-user-edit"></i> Edit Profile</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a asp-controller="Login" asp-action="Logout" class="nav-item text-danger"><i class="fa fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="sitin-main">
+        <div class="sitin-topbar">
+            <h5 class="topbar-title">Welcome, @Model.FirstName!</h5>
+            <div class="topbar-right">
+                <span class="badge bg-purple me-2"><i class="fa fa-ticket-alt me-1"></i> @Model.SitInCredits Credits</span>
+                @if (Model.IsCurrentlySittingIn)
+                { <span class="badge bg-success"><i class="fa fa-circle me-1"></i> Currently Sitting In</span> }
+            </div>
+        </div>
+
+        @if (TempData["Success"] != null)
+        { <div class="alert alert-success alert-dismissible fade show mx-4 mt-3"><i class="fa fa-check-circle me-2"></i>@TempData["Success"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+        @if (TempData["Error"] != null)
+        { <div class="alert alert-danger alert-dismissible fade show mx-4 mt-3"><i class="fa fa-exclamation-circle me-2"></i>@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+        @if (TempData["Info"] != null)
+        { <div class="alert alert-info alert-dismissible fade show mx-4 mt-3"><i class="fa fa-info-circle me-2"></i>@TempData["Info"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+
+        <div class="content-area">
+            <!-- Stats row -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="info-card">
+                        <div class="info-card-icon bg-purple-light"><i class="fa fa-ticket-alt text-purple"></i></div>
+                        <div><div class="info-card-label">Remaining Credits</div><div class="info-card-value">@Model.SitInCredits / 30</div></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-card">
+                        <div class="info-card-icon bg-green-light"><i class="fa fa-door-open text-success"></i></div>
+                        <div><div class="info-card-label">Status</div><div class="info-card-value @(Model.IsCurrentlySittingIn ? "text-success" : "text-muted")">@(Model.IsCurrentlySittingIn ? "Sitting In" : "Not Active")</div></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-card">
+                        <div class="info-card-icon bg-blue-light"><i class="fa fa-id-card text-info"></i></div>
+                        <div><div class="info-card-label">Student ID</div><div class="info-card-value">@Model.IdNumber</div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <!-- Sit-in action -->
+                <div class="col-md-6">
+                    <div class="dashboard-panel">
+                        <h6 class="panel-title"><i class="fa fa-sign-in-alt me-2 text-purple"></i>Sit-In</h6>
+                        @if (Model.IsCurrentlySittingIn)
+                        {
+                            <p class="text-muted small mb-3">You are currently sitting in.</p>
+                            
+                        }
+                        else if (Model.SitInCredits <= 0)
+                        { <div class="alert alert-warning small mb-0"><i class="fa fa-exclamation-triangle me-2"></i>No remaining sit-in credits.</div> }
+                        else
+                        {
+                            <p class="text-muted small mb-3">Request to sit in at the CCS laboratory. Select your purpose and room.</p>
+                            <a asp-controller="User" asp-action="SitIn" class="btn btn-purple w-100"><i class="fa fa-sign-in-alt me-2"></i>Request Sit-In</a>
+                        }
+                    </div>
+                </div>
+                <!-- Profile -->
+                <div class="col-md-6">
+                    <div class="dashboard-panel">
+                        <h6 class="panel-title"><i class="fa fa-user-circle me-2 text-purple"></i>My Profile</h6>
+                        <table class="table table-sm table-borderless mb-3">
+                            <tr><td class="text-muted small">Name</td><td class="small fw-bold">@Model.FullName</td></tr>
+                            <tr><td class="text-muted small">Course</td><td class="small">@Model.Course</td></tr>
+                            <tr><td class="text-muted small">Year</td><td class="small">@Model.YearLevel</td></tr>
+                            <tr><td class="text-muted small">Email</td><td class="small">@Model.Email</td></tr>
+                        </table>
+                        <a asp-controller="User" asp-action="EditProfile" class="btn btn-outline-purple btn-sm w-100"><i class="fa fa-pencil-alt me-1"></i> Edit Profile</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Announcements -->
+                <div class="col-md-6">
+                    <div class="dashboard-panel">
+                        <h6 class="panel-title"><i class="fa fa-bullhorn me-2 text-purple"></i>Announcements
+                            <a asp-controller="User" asp-action="Notifications" class="btn btn-sm btn-outline-purple ms-2">View All</a>
+                        </h6>
+                        @if (announcements != null && announcements.Any())
+                        {
+                            @foreach (var ann in announcements.Take(3))
+                            {
+                                <div class="ann-card mb-2">
+                                    <div style="font-size:.75rem;font-weight:700;color:#4b0082;">@ann.PostedBy — @ann.PostedDate.ToString("MMM dd, yyyy")</div>
+                                    <div style="font-size:.85rem;color:#333;margin-top:3px;">@ann.Content</div>
+                                </div>
+                            }
+                        }
+                        else { <p class="text-muted small">No announcements yet.</p> }
+                    </div>
+                </div>
+                <!-- Lab Rules -->
+                <div class="col-md-6">
+                    <div class="dashboard-panel">
+                        <h6 class="panel-title"><i class="fa fa-clipboard-list me-2 text-purple"></i>Lab Rules & Regulations</h6>
+                        @if (labRules != null && labRules.Any())
+                        {
+                            <ol class="rule-list-sm">
+                                @foreach (var rule in labRules)
+                                {
+                                    <li>@rule.RuleText</li>
+                                }
+                            </ol>
+                        }
+                        else { <p class="text-muted small">No lab rules posted yet.</p> }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .ann-card { background:#f8f4ff; border-left:4px solid #7b2fbe; border-radius:0 6px 6px 0; padding:10px 14px; }
+    .rule-list-sm { padding-left: 18px; margin: 0; }
+    .rule-list-sm li { font-size: .82rem; color: #444; padding: 4px 0; border-bottom: 1px solid #f5f0ff; }
+    .rule-list-sm li:last-child { border-bottom: none; }
+</style>

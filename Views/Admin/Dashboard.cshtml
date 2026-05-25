@@ -1,0 +1,100 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_Layout";
+    var announcements = ViewBag.Announcements as List<SitIn.Models.Announcement>;
+    var labRules = ViewBag.LabRules as List<SitIn.Models.LabRule>;
+}
+
+<div class="sitin-layout">
+    <div class="sitin-sidebar admin-sidebar">
+        <div class="sidebar-brand"><img src="~/images/ccslogoo.png" alt="CCS" /><span>CCS Admin</span></div>
+        <nav class="sidebar-nav">
+            <a asp-controller="Admin" asp-action="Dashboard" class="nav-item active"><i class="fa fa-tachometer-alt"></i> Dashboard</a>
+            <a asp-controller="Admin" asp-action="Students" class="nav-item"><i class="fa fa-id-card"></i> Students</a>
+            <a asp-controller="Admin" asp-action="Search" class="nav-item"><i class="fa fa-search"></i> Search Students</a>
+            <a asp-controller="Admin" asp-action="CurrentSitIn" class="nav-item"><i class="fa fa-users"></i> Current Sit-In</a>
+            <a asp-controller="Admin" asp-action="SitInRecords" class="nav-item"><i class="fa fa-list-alt"></i> Sit-In Records</a>
+            <a asp-controller="Admin" asp-action="Reservations" class="nav-item"><i class="fa fa-calendar-check"></i> Reservations</a>
+            <a asp-controller="Admin" asp-action="Leaderboard" class="nav-item"><i class="fa fa-trophy"></i> Leaderboard</a>
+            <a asp-controller="Admin" asp-action="Announcements" class="nav-item"><i class="fa fa-bullhorn"></i> Announcements</a>
+            <a asp-controller="Admin" asp-action="LabRules" class="nav-item"><i class="fa fa-clipboard-list"></i> Lab Rules</a>
+            <a asp-controller="Admin" asp-action="ViewFeedback" class="nav-item"><i class="fa fa-comment-dots"></i> View Feedback</a>
+            <a asp-controller="Admin" asp-action="Statistics" class="nav-item"><i class="fa fa-chart-pie"></i> Statistics</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a asp-controller="Admin" asp-action="Logout" class="nav-item text-danger"><i class="fa fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="sitin-main">
+        <div class="sitin-topbar">
+            <h5 class="topbar-title">Admin Dashboard</h5>
+            <span class="badge bg-warning text-dark">Admin</span>
+        </div>
+        <div class="content-area">
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="info-card">
+                        <div class="info-card-icon bg-purple-light"><i class="fa fa-users text-purple"></i></div>
+                        <div><div class="info-card-label">Total Students</div><div class="info-card-value">@ViewBag.TotalStudents</div></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-card">
+                        <div class="info-card-icon bg-green-light"><i class="fa fa-door-open text-success"></i></div>
+                        <div><div class="info-card-label">Currently Sitting In</div><div class="info-card-value text-success">@ViewBag.CurrentSitIns</div></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-card">
+                        <div class="info-card-icon bg-blue-light"><i class="fa fa-history text-info"></i></div>
+                        <div><div class="info-card-label">Total Sit-In Sessions</div><div class="info-card-value">@ViewBag.TotalSitIns</div></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-card">
+                        <div class="info-card-icon" style="background:#fff3cd;"><i class="fa fa-calendar-check" style="color:#856404;"></i></div>
+                        <div><div class="info-card-label">Pending Reservations</div><div class="info-card-value text-warning">@ViewBag.PendingReservations</div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="dashboard-panel">
+                        <h6 class="panel-title"><i class="fa fa-bolt me-2 text-warning"></i>Quick Actions</h6>
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Admin" asp-action="Search" class="btn btn-outline-purple"><i class="fa fa-search me-2"></i>Search Students</a>
+                            <a asp-controller="Admin" asp-action="Students" class="btn btn-outline-purple"><i class="fa fa-id-card me-2"></i>Student List</a>
+                            <a asp-controller="Admin" asp-action="CurrentSitIn" class="btn btn-outline-success"><i class="fa fa-users me-2"></i>View Current Sit-Ins</a>
+                            <a asp-controller="Admin" asp-action="Announcements" class="btn btn-outline-warning"><i class="fa fa-bullhorn me-2"></i>Manage Announcements</a>
+                            <a asp-controller="Admin" asp-action="Reservations" class="btn btn-outline-purple"><i class="fa fa-calendar-check me-2"></i>Manage Reservations</a>
+                            <a asp-controller="Admin" asp-action="Leaderboard" class="btn btn-outline-warning"><i class="fa fa-trophy me-2"></i>View Leaderboard</a>
+                            <a asp-controller="Admin" asp-action="LabRules" class="btn btn-outline-info"><i class="fa fa-clipboard-list me-2"></i>Manage Lab Rules</a>
+                            <a asp-controller="Admin" asp-action="ViewFeedback" class="btn btn-outline-secondary"><i class="fa fa-comment-dots me-2"></i>View Student Feedback</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="dashboard-panel">
+                        <h6 class="panel-title"><i class="fa fa-bullhorn me-2 text-purple"></i>Recent Announcements</h6>
+                        @if (announcements != null && announcements.Any())
+                        {
+                            @foreach (var a in announcements.Take(3))
+                            {
+                                <div class="ann-card mb-2">
+                                    <div style="font-size:.75rem;font-weight:700;color:#4b0082;">@a.PostedBy — @a.PostedDate.ToString("MMM dd, yyyy")</div>
+                                    <div style="font-size:.85rem;color:#444;">@a.Content</div>
+                                </div>
+                            }
+                        }
+                        else { <p class="text-muted small">No announcements yet.</p> }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .ann-card { background:#f8f4ff; border-left:4px solid #7b2fbe; border-radius:0 6px 6px 0; padding:10px 14px; }
+</style>
